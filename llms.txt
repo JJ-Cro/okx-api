@@ -149,6 +149,315 @@ Files
 ================================================================
 
 ================
+File: examples/Rest/demo-trading.ts
+================
+import { RestClient, WebsocketClient } from '../../src/index.js';
+⋮----
+// or
+// import { RestClient} from 'okx-api';
+⋮----
+// read from environmental variables, your demo trading keys
+⋮----
+// okx api credentials
+⋮----
+// Raw data will arrive on the 'update' event
+⋮----
+// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
+⋮----
+// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
+⋮----
+// console.log('ws response: ', JSON.stringify(data, null, 2));
+⋮----
+// Subscribe to demo account events:
+⋮----
+/** Simple examples for private REST API calls with bybit's V5 REST APIs */
+⋮----
+// Trade USDT linear perps
+
+================
+File: examples/Rest/my.okx.com.ts
+================
+import { RestClient, WebsocketClient } from '../../src/index.js';
+⋮----
+// or
+// import { RestClient } from 'okx-api';
+⋮----
+/**
+   * To use "my.okx.com", set market to "EEA"
+   *
+   * Note: your available functionality may differ, refer to the corresponding API docs for more details:
+   * https://my.okx.com/docs-v5/en/#overview-production-trading-services
+   */
+⋮----
+async function start()
+⋮----
+// Raw data will arrive on the 'update' event
+⋮----
+// console.log(
+//   new Date(),
+//   'ws update (raw data received)',
+//   JSON.stringify(data, null, 2),
+// );
+// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
+
+================
+File: examples/Rest/rest-public.ts
+================
+import { RestClient } from '../../src/index.js';
+⋮----
+// or
+// import { RestClient } from 'okx-api';
+⋮----
+/**
+ * This is a simple script wrapped in a immediately invoked function expression, designed to make public API calls without credentials
+ */
+
+================
+File: examples/Websocket/ws-private-handle-auth-fail.ts
+================
+// If you cloned the repo and are using typescript, you can import from src directly:
+import { WebsocketClient } from '../../src/index.js';
+⋮----
+/**
+ *
+ * This simple example demonstrates one way to handle failed authentication, stopping the
+ * websocket client from running into a reconnect-loop when authentication fails (e.g. bad API keys).
+ *
+ * However, keep in mind it might be safer to make a test REST API call (e.g. fetch account balance) before
+ * trying to make a private WS connection to the account.
+ *
+ */
+⋮----
+// For private topics, include one or more accounts in an array. Otherwise only public topics will work
+⋮----
+// Raw data will arrive on the 'update' event
+⋮----
+// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
+⋮----
+// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
+⋮----
+// console.log('ws response: ', JSON.stringify(data, null, 2));
+⋮----
+// Optional, connect before subscribing:
+⋮----
+// This is optional though. The wsclient will automatically open and subscribe if the connection doesn't exist yet.
+⋮----
+// Subscribe one event at a time:
+
+================
+File: examples/Websocket/ws-private.ts
+================
+// If you cloned the repo and are using typescript, you can import from src directly:
+import { DefaultLogger, WebsocketClient } from '../../src/index.js';
+⋮----
+// or use the module installed via `npm install okx-api`:
+// import { WebsocketClient, DefaultLogger } from 'okx-api';
+⋮----
+// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
+// const { WebsocketClient, DefaultLogger } = require('okx-api');
+⋮----
+// Optional: Inject a custom logger.
+// This example overrides the default logger to also log "trace" (super verbose) messages, which are disabled by default
+⋮----
+// trace: (...params) => console.log('trace', ...params),
+⋮----
+// For private events, all 3 of the following are required (per account):
+⋮----
+// If running from CLI in unix, you can pass env vars as such:
+// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/ws-private.ts
+⋮----
+// note the single quotes, preventing special characters such as $ from being incorrectly passed
+⋮----
+// For Global users (www.okx.com), you don't need to set the market.
+// It will use global by default.
+// Not needed: market: 'GLOBAL',
+⋮----
+// For EEA users (my.okx.com), set market to "EEA":
+// market: 'EEA',
+⋮----
+// For US users (app.okx.com), set market to "US":
+// market: 'US',
+⋮----
+// For private topics, include one or more accounts in an array. Otherwise only public topics will work
+⋮----
+// {
+//   apiKey: 'yourApiKeyHere',
+//   apiSecret: 'yourApiSecretHere',
+//   apiPass: 'yourApiPassHere',
+// },
+// {
+//   apiKey: 'anotherAccountKey',
+//   apiSecret: 'anotherAccountSecret',
+//   apiPass: 'anotherAccountPass',
+// },
+⋮----
+// Raw data will arrive on the 'update' event
+⋮----
+// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
+⋮----
+// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
+⋮----
+// console.log('ws response: ', JSON.stringify(data, null, 2));
+⋮----
+// Optional, connect before subscribing:
+// wsClient.connectPrivate();
+⋮----
+// This is optional though. The wsclient will automatically open and subscribe if the connection doesn't exist yet.
+⋮----
+/**
+   * # Subscribing to channels
+   *
+   * Subscribe to channels using the inner "args" part of the subscription request described in the OKX API docs.
+   *
+   * For example, if the docs state your request should look as such:
+   {
+     op: "subscribe",
+     args: [
+       {
+         channel: "account"
+       }
+     ]
+   }
+   *
+   * You should call the wsClient.subscribe function using only the "args".
+   *
+   * Either of these examples is correct (one channel vs one or more channels in an array):
+   wsClient.subscribe({
+     channel: 'account'
+   });
+
+   wsClient.subscribe([
+     {
+       channel: "account"
+     }
+   ])
+   */
+⋮----
+// Subscribe one event at a time:
+⋮----
+// OR, combine multiple subscription events into one request using an array instead of an object:
+⋮----
+/**
+ * Examples for each private channel listed in the API docs:
+ * https://www.okx.com/docs-v5/en/#websocket-api-private-channel
+ */
+⋮----
+// Account events for all symbols
+⋮----
+// Account events for specific symbol only
+⋮----
+// Withdrawal events for specific symbol only
+⋮----
+// Position events on any instrument type
+⋮----
+// Position events on specific instruments
+⋮----
+// Balance & position channel
+⋮----
+// Order channel
+⋮----
+// Order channel with extra args
+⋮----
+// Algo orders channel
+⋮----
+// Advance algo orders channel
+⋮----
+// Position risk warning channel
+⋮----
+// Account greeks channel
+⋮----
+// Spot grid algo orders channel
+⋮----
+// Contract grid orders channel
+⋮----
+// Moon grid orders channel
+⋮----
+// Moon grid orders channel
+⋮----
+// Grid positions channel
+⋮----
+// Grid sub orders channel
+
+================
+File: examples/Websocket/ws-public.ts
+================
+import { DefaultLogger, WebsocketClient } from '../../src/index.js';
+⋮----
+// or use the module installed via `npm install okx-api`:
+// import { WebsocketClient, DefaultLogger } from 'okx-api';
+⋮----
+// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
+// const { WebsocketClient, DefaultLogger } = require('okx-api');
+⋮----
+// Optional: Inject a custom logger.
+// This example overrides the default logger to also log "trace" (super verbose) messages, which are disabled by default
+⋮----
+// trace: (...params) => console.log('trace', ...params),
+⋮----
+// For Global users (www.okx.com), you don't need to set the market.
+// It will use global by default.
+// Not needed: market: 'GLOBAL',
+// For EEA users (my.okx.com), set market to "EEA":
+// market: 'EEA',
+// For US users (app.okx.com), set market to "US":
+// market: 'US',
+⋮----
+logger, // Optional: inject the custom logger here
+⋮----
+// Raw data will arrive on the 'update' event
+⋮----
+// console.log(
+//   new Date(),
+//   'ws update (raw data received)',
+//   JSON.stringify(data, null, 2),
+// );
+// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
+⋮----
+// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
+⋮----
+// Send one topic at a time
+⋮----
+// Or an array of requests
+⋮----
+/**
+ *
+ * Examples for each channel: https://www.okx.com/docs-v5/en/#websocket-api-public-channel
+ *
+ */
+⋮----
+// Instruments channel
+⋮----
+// Tickers channel
+⋮----
+// Open interest channel
+⋮----
+// Candlesticks channel
+⋮----
+// Trades channel
+⋮----
+// Estimated delivery/exercise price channel
+⋮----
+// Mark price channel
+⋮----
+// Mark price candlesticks channel
+⋮----
+// Price limit channel
+⋮----
+// Order book channel
+⋮----
+// OPTION summary channel
+⋮----
+// Funding rate channel
+⋮----
+// Index candlesticks channel
+⋮----
+// Index tickers channel
+⋮----
+// Status channel
+⋮----
+// Liquidation orders channel
+
+================
 File: examples/README.md
 ================
 # Examples
@@ -3009,58 +3318,6 @@ import { RestClient, WebsocketClient } from '../../src/index.js';
 // console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
 
 ================
-File: examples/Rest/demo-trading.ts
-================
-import { RestClient, WebsocketClient } from '../../src/index.js';
-⋮----
-// or
-// import { RestClient} from 'okx-api';
-⋮----
-// read from environmental variables, your demo trading keys
-⋮----
-// okx api credentials
-⋮----
-// Raw data will arrive on the 'update' event
-⋮----
-// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
-⋮----
-// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
-⋮----
-// console.log('ws response: ', JSON.stringify(data, null, 2));
-⋮----
-// Subscribe to demo account events:
-⋮----
-/** Simple examples for private REST API calls with bybit's V5 REST APIs */
-⋮----
-// Trade USDT linear perps
-
-================
-File: examples/Rest/my.okx.com.ts
-================
-import { RestClient, WebsocketClient } from '../../src/index.js';
-⋮----
-// or
-// import { RestClient } from 'okx-api';
-⋮----
-/**
-   * To use "my.okx.com", set market to "EEA"
-   *
-   * Note: your available functionality may differ, refer to the corresponding API docs for more details:
-   * https://my.okx.com/docs-v5/en/#overview-production-trading-services
-   */
-⋮----
-async function start()
-⋮----
-// Raw data will arrive on the 'update' event
-⋮----
-// console.log(
-//   new Date(),
-//   'ws update (raw data received)',
-//   JSON.stringify(data, null, 2),
-// );
-// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
-
-================
 File: examples/Rest/rest-private-trade-market.ts
 ================
 import { OrderRequest, RestClient } from '../../src/index.js';
@@ -3098,16 +3355,322 @@ async function getAssetBalance(
  */
 
 ================
-File: examples/Rest/rest-public.ts
+File: examples/Rest/rest-private-trade.ts
 ================
+/* eslint-disable @typescript-eslint/no-unused-vars */
 import { RestClient } from '../../src/index.js';
+import { OrderRequest } from '../../src/types/rest/request/trade.js';
 ⋮----
 // or
-// import { RestClient } from 'okx-api';
+// import { SpotClient } from 'okx-api';
+⋮----
+// read from environmental variables
+⋮----
+// If running from CLI in unix, you can pass env vars as such:
+// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/rest-private-trade.ts
+⋮----
+// note the single quotes, preventing special characters such as $ from being incorrectly passed
+⋮----
+// apiKey: 'apiKeyHere',
+⋮----
+// apiSecret: 'apiSecretHere',
+⋮----
+// apiPass: 'apiPassHere',
+⋮----
+// const wsClient = new WebsocketClient({
+//   apiKey: API_KEY,
+//   apiSecret: API_SECRET,
+//   apiPass: API_PASS,
+// });
+⋮----
+function logWSEvent(type: string, data: any)
+⋮----
+// simple sleep function
+function promiseSleep(milliseconds: number)
+⋮----
+// WARNING: for sensitive math you should be using a library such as decimal.js!
+function roundDown(value: any, decimals: number)
+⋮----
+/** This is a simple script wrapped in a immediately invoked function expression, designed to check for any available BTC balance and immediately sell the full amount for USDT */
+⋮----
+// // Add event listeners to log websocket events on account
+// wsClient.on('update', (data) => logWSEvent('update', data));
+// wsClient.on('open', (data) => logWSEvent('open', data));
+// wsClient.on('response', (data) => logWSEvent('response', data));
+// wsClient.on('reconnect', (data) => logWSEvent('reconnect', data));
+// wsClient.on('reconnected', (data) => logWSEvent('reconnected', data));
+// wsClient.on('authenticated', (data) => logWSEvent('authenticated', data));
+// wsClient.on('exception', (data) => logWSEvent('exception', data));
+⋮----
+// // Subscribe to private account topics
+// wsClient.subscribeTopic('SPBL', 'account');
+// wsClient.subscribeTopic('SPBL', 'orders');
+⋮----
+// wait briefly for ws to be ready (could also use the response or authenticated events, to make sure topics are subscribed to before starting)
+⋮----
+// const balances = allBalances.filter((bal) => Number(bal.available) != 0);
+⋮----
+// console.log('balance: ', JSON.stringify(balances, null, 2));
+⋮----
+// example to find minimum allowed size for a symbol and place an order with it
+/*  const symbol = 'BTC-USDT-SWAP';
+
+    const symbolsResult = await client.getInstruments({
+      instType: 'SWAP',
+    });
+    const btcRules = symbolsResult.find((rule) => rule.instId === symbol);
+    console.log('btc trading rules: ', btcRules);
+    if (!btcRules) {
+      return console.log('no rules found for trading ' + symbol);
+    }
+
+    const minSize = Number(btcRules.minSz);
+
+    const order = {
+      instId: symbol,
+      tdMode: 'cross',
+      ordType: 'market',
+      side: 'sell',
+      sz: String(minSize),
+    } as const;
+
+    console.log('submitting order: ', order);
+
+    const sellResult = await client.submitOrder(order);
+
+    console.log('sell result: ', sellResult); */
+
+================
+File: examples/Websocket/WS-API/ws-api-client.ts
+================
+import { DefaultLogger, WebsocketAPIClient } from '../../../src/index.js';
+⋮----
+// or use the module installed via `npm install okx-api`:
+// import { WebsocketClient, DefaultLogger } from 'okx-api';
+⋮----
+// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
+// const { WebsocketClient, DefaultLogger } = require('okx-api');
+⋮----
+// function attachEventHandlers<TWSClient extends WebsocketClient>(
+//   wsClient: TWSClient,
+// ): void {
+//   wsClient.on('update', (data) => {
+//     console.log('raw message received ', JSON.stringify(data));
+//   });
+//   wsClient.on('open', (data) => {
+//     console.log('ws connected', data.wsKey);
+//   });
+//   wsClient.on('reconnect', ({ wsKey }) => {
+//     console.log('ws automatically reconnecting.... ', wsKey);
+//   });
+//   wsClient.on('reconnected', (data) => {
+//     console.log('ws has reconnected ', data?.wsKey);
+//   });
+//   wsClient.on('authenticated', (data) => {
+//     console.log('ws has authenticated ', data?.wsKey);
+//   });
+// }
+⋮----
+// For private events, all 3 of the following are required (per account):
+⋮----
+// If running from CLI in unix, you can pass env vars as such:
+// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/ws-private.ts
+⋮----
+// For Global users (www.okx.com), you don't need to set the market.
+// It will use global by default.
+// Not needed: market: 'GLOBAL',
+⋮----
+// For EEA users (my.okx.com), set market to "EEA":
+// market: 'EEA',
+⋮----
+// For US users (app.okx.com), set market to "US":
+// market: 'US',
+⋮----
+// For private topics, include one or more accounts in an array. Otherwise only public topics will work
+⋮----
+// Optional, see above "attachEventListeners". Attach basic event handlers, so nothing is left unhandled
+// attachEventHandlers(wsClient.getWSClient());
+⋮----
+// Optional: prepare the WebSocket API connection in advance.
+// This happens automatically but you can do this early before making any API calls, to prevent delays from a cold start.
+// await wsClient.connectWSAPI();
 ⋮----
 /**
- * This is a simple script wrapped in a immediately invoked function expression, designed to make public API calls without credentials
- */
+   * OKX's WebSocket API be used like a REST API, through this SDK's WebsocketAPIClient. The WebsocketAPIClient is a utility class wrapped around WebsocketClient's sendWSAPIRequest() capabilities.
+   *
+   * Each request sent via the WebsocketAPIClient will automatically:
+   * - route via the active WS API connection
+   * - return a Promise, which automatically resolves/rejects when a matching response is received
+   */
+⋮----
+/**
+   * Place Order
+   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-place-order
+   */
+⋮----
+/**
+      const res = {
+        id: '2',
+        op: 'order',
+        code: '1',
+        msg: '',
+        data: [
+          {
+            tag: '159881cb7207BCDE',
+            ts: '1753714603721',
+            ordId: '',
+            clOrdId: '',
+            sCode: '51008',
+            sMsg: 'Order failed. Insufficient USDT balance in account.'
+          }
+        ],
+        inTime: '1753714603720755',
+        outTime: '1753714603721942',
+        wsKey: 'prodPrivate',
+        isWSAPIResponse: false
+      }
+
+      const res =  {
+        id: '2',
+        op: 'order',
+        code: '1',
+        msg: '',
+        data: [
+          {
+            tag: '159881cb7207BCDE',
+            ts: '1753714567149',
+            ordId: '',
+            clOrdId: '',
+            sCode: '51010',
+            sMsg: "You can't complete this request under your current account mode."
+          }
+        ],
+        inTime: '1753714567149196',
+        outTime: '1753714567149913',
+        wsKey: 'prodPrivate',
+        isWSAPIResponse: false
+      }
+     */
+⋮----
+/**
+   * Submit multiple orders in a batch
+   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-place-multiple-orders
+   */
+
+================
+File: examples/Websocket/WS-API/ws-api-trade-raw.ts
+================
+// If you cloned the repo and are using typescript, you can import from src directly:
+import {
+  DefaultLogger,
+  WebsocketClient,
+  WS_KEY_MAP,
+} from '../../../src/index.js';
+⋮----
+// or use the module installed via `npm install okx-api`:
+// import { WebsocketClient, DefaultLogger } from 'okx-api';
+⋮----
+// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
+// const { WebsocketClient, DefaultLogger } = require('okx-api');
+⋮----
+// For private events, all 3 of the following are required (per account):
+⋮----
+// If running from CLI in unix, you can pass env vars as such:
+// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/ws-private.ts
+⋮----
+// For private topics, include one or more accounts in an array. Otherwise only public topics will work
+⋮----
+// console.log('WS raw message received ', JSON.stringify(data, null, 2));
+⋮----
+// prodPrivate is for the www.okx.com /ws/v5/private channel
+⋮----
+// prodBusiness is for the www.okx.com /ws/v5/business channel
+// const OKX_GLOBAL_BUSINESS_CHANNEL = WS_KEY_MAP.prodBusiness;
+⋮----
+/**
+   * OKX's WebSocket API can be used via the sendWSAPIRequest() method.
+   *
+   * The correct WS Key depends on where you registered (www.okx.com vs app.okx.com vs my.okx.com), and whether you are using book trading (uses private connection) or spread trading (uses business connection) functionality.
+   *
+   * Note: for a better user experience, it is recommended to use the WebsocketAPIClient.
+   */
+⋮----
+/**
+   * Place Order
+   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-place-order
+   */
+⋮----
+/**
+      const res = {
+        id: '2',
+        op: 'order',
+        code: '1',
+        msg: '',
+        data: [
+          {
+            tag: '159881cb7207BCDE',
+            ts: '1753714603721',
+            ordId: '',
+            clOrdId: '',
+            sCode: '51008',
+            sMsg: 'Order failed. Insufficient USDT balance in account.'
+          }
+        ],
+        inTime: '1753714603720755',
+        outTime: '1753714603721942',
+        wsKey: 'prodPrivate',
+        isWSAPIResponse: false
+      }
+
+      const res =  {
+        id: '2',
+        op: 'order',
+        code: '1',
+        msg: '',
+        data: [
+          {
+            tag: '159881cb7207BCDE',
+            ts: '1753714567149',
+            ordId: '',
+            clOrdId: '',
+            sCode: '51010',
+            sMsg: "You can't complete this request under your current account mode."
+          }
+        ],
+        inTime: '1753714567149196',
+        outTime: '1753714567149913',
+        wsKey: 'prodPrivate',
+        isWSAPIResponse: false
+      }
+
+     */
+⋮----
+/**
+   * Cancel Order
+   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-cancel-order
+   */
+⋮----
+/**
+      const res = {
+        id: '2',
+        op: 'cancel-order',
+        code: '1',
+        msg: '',
+        data: [
+          {
+            ts: '1753714393003',
+            ordId: '2510789768709120',
+            clOrdId: '',
+            sCode: '51400',
+            sMsg: 'Order cancellation failed as the order has been filled, canceled or does not exist.'
+          }
+        ],
+        inTime: '1753714393003190',
+        outTime: '1753714393004074',
+        wsKey: 'prodPrivate',
+        isWSAPIResponse: false
+      }
+     */
 
 ================
 File: examples/Websocket/app.okx.com.ts
@@ -3136,251 +3699,6 @@ import { RestClient, WebsocketClient } from '../../src/index.js';
 //   JSON.stringify(data, null, 2),
 // );
 // console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
-
-================
-File: examples/Websocket/ws-private-handle-auth-fail.ts
-================
-// If you cloned the repo and are using typescript, you can import from src directly:
-import { WebsocketClient } from '../../src/index.js';
-⋮----
-/**
- *
- * This simple example demonstrates one way to handle failed authentication, stopping the
- * websocket client from running into a reconnect-loop when authentication fails (e.g. bad API keys).
- *
- * However, keep in mind it might be safer to make a test REST API call (e.g. fetch account balance) before
- * trying to make a private WS connection to the account.
- *
- */
-⋮----
-// For private topics, include one or more accounts in an array. Otherwise only public topics will work
-⋮----
-// Raw data will arrive on the 'update' event
-⋮----
-// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
-⋮----
-// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
-⋮----
-// console.log('ws response: ', JSON.stringify(data, null, 2));
-⋮----
-// Optional, connect before subscribing:
-⋮----
-// This is optional though. The wsclient will automatically open and subscribe if the connection doesn't exist yet.
-⋮----
-// Subscribe one event at a time:
-
-================
-File: examples/Websocket/ws-private.ts
-================
-// If you cloned the repo and are using typescript, you can import from src directly:
-import { DefaultLogger, WebsocketClient } from '../../src/index.js';
-⋮----
-// or use the module installed via `npm install okx-api`:
-// import { WebsocketClient, DefaultLogger } from 'okx-api';
-⋮----
-// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
-// const { WebsocketClient, DefaultLogger } = require('okx-api');
-⋮----
-// Optional: Inject a custom logger.
-// This example overrides the default logger to also log "trace" (super verbose) messages, which are disabled by default
-⋮----
-// trace: (...params) => console.log('trace', ...params),
-⋮----
-// For private events, all 3 of the following are required (per account):
-⋮----
-// If running from CLI in unix, you can pass env vars as such:
-// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/ws-private.ts
-⋮----
-// note the single quotes, preventing special characters such as $ from being incorrectly passed
-⋮----
-// For Global users (www.okx.com), you don't need to set the market.
-// It will use global by default.
-// Not needed: market: 'GLOBAL',
-⋮----
-// For EEA users (my.okx.com), set market to "EEA":
-// market: 'EEA',
-⋮----
-// For US users (app.okx.com), set market to "US":
-// market: 'US',
-⋮----
-// For private topics, include one or more accounts in an array. Otherwise only public topics will work
-⋮----
-// {
-//   apiKey: 'yourApiKeyHere',
-//   apiSecret: 'yourApiSecretHere',
-//   apiPass: 'yourApiPassHere',
-// },
-// {
-//   apiKey: 'anotherAccountKey',
-//   apiSecret: 'anotherAccountSecret',
-//   apiPass: 'anotherAccountPass',
-// },
-⋮----
-// Raw data will arrive on the 'update' event
-⋮----
-// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
-⋮----
-// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
-⋮----
-// console.log('ws response: ', JSON.stringify(data, null, 2));
-⋮----
-// Optional, connect before subscribing:
-// wsClient.connectPrivate();
-⋮----
-// This is optional though. The wsclient will automatically open and subscribe if the connection doesn't exist yet.
-⋮----
-/**
-   * # Subscribing to channels
-   *
-   * Subscribe to channels using the inner "args" part of the subscription request described in the OKX API docs.
-   *
-   * For example, if the docs state your request should look as such:
-   {
-     op: "subscribe",
-     args: [
-       {
-         channel: "account"
-       }
-     ]
-   }
-   *
-   * You should call the wsClient.subscribe function using only the "args".
-   *
-   * Either of these examples is correct (one channel vs one or more channels in an array):
-   wsClient.subscribe({
-     channel: 'account'
-   });
-
-   wsClient.subscribe([
-     {
-       channel: "account"
-     }
-   ])
-   */
-⋮----
-// Subscribe one event at a time:
-⋮----
-// OR, combine multiple subscription events into one request using an array instead of an object:
-⋮----
-/**
- * Examples for each private channel listed in the API docs:
- * https://www.okx.com/docs-v5/en/#websocket-api-private-channel
- */
-⋮----
-// Account events for all symbols
-⋮----
-// Account events for specific symbol only
-⋮----
-// Withdrawal events for specific symbol only
-⋮----
-// Position events on any instrument type
-⋮----
-// Position events on specific instruments
-⋮----
-// Balance & position channel
-⋮----
-// Order channel
-⋮----
-// Order channel with extra args
-⋮----
-// Algo orders channel
-⋮----
-// Advance algo orders channel
-⋮----
-// Position risk warning channel
-⋮----
-// Account greeks channel
-⋮----
-// Spot grid algo orders channel
-⋮----
-// Contract grid orders channel
-⋮----
-// Moon grid orders channel
-⋮----
-// Moon grid orders channel
-⋮----
-// Grid positions channel
-⋮----
-// Grid sub orders channel
-
-================
-File: examples/Websocket/ws-public.ts
-================
-import { DefaultLogger, WebsocketClient } from '../../src/index.js';
-⋮----
-// or use the module installed via `npm install okx-api`:
-// import { WebsocketClient, DefaultLogger } from 'okx-api';
-⋮----
-// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
-// const { WebsocketClient, DefaultLogger } = require('okx-api');
-⋮----
-// Optional: Inject a custom logger.
-// This example overrides the default logger to also log "trace" (super verbose) messages, which are disabled by default
-⋮----
-// trace: (...params) => console.log('trace', ...params),
-⋮----
-// For Global users (www.okx.com), you don't need to set the market.
-// It will use global by default.
-// Not needed: market: 'GLOBAL',
-// For EEA users (my.okx.com), set market to "EEA":
-// market: 'EEA',
-// For US users (app.okx.com), set market to "US":
-// market: 'US',
-⋮----
-logger, // Optional: inject the custom logger here
-⋮----
-// Raw data will arrive on the 'update' event
-⋮----
-// console.log(
-//   new Date(),
-//   'ws update (raw data received)',
-//   JSON.stringify(data, null, 2),
-// );
-// console.log('ws update (raw data received)', JSON.stringify(data, null, 2));
-⋮----
-// Replies (e.g. authenticating or subscribing to channels) will arrive on the 'response' event
-⋮----
-// Send one topic at a time
-⋮----
-// Or an array of requests
-⋮----
-/**
- *
- * Examples for each channel: https://www.okx.com/docs-v5/en/#websocket-api-public-channel
- *
- */
-⋮----
-// Instruments channel
-⋮----
-// Tickers channel
-⋮----
-// Open interest channel
-⋮----
-// Candlesticks channel
-⋮----
-// Trades channel
-⋮----
-// Estimated delivery/exercise price channel
-⋮----
-// Mark price channel
-⋮----
-// Mark price candlesticks channel
-⋮----
-// Price limit channel
-⋮----
-// Order book channel
-⋮----
-// OPTION summary channel
-⋮----
-// Funding rate channel
-⋮----
-// Index candlesticks channel
-⋮----
-// Index tickers channel
-⋮----
-// Status channel
-⋮----
-// Liquidation orders channel
 
 ================
 File: src/types/rest/request/convert.ts
@@ -6102,324 +6420,6 @@ client.getTicker({ instId: 'BTC-USDT' }).then(console.log);
 - [Siebly trading-system glossary](https://siebly.io/reference/glossary)
 - [Siebly Exchange State reference](https://siebly.io/reference/exchange-state)
 - [Siebly Runtime Workflows reference](https://siebly.io/reference/runtime-workflows)
-
-================
-File: examples/Rest/rest-private-trade.ts
-================
-/* eslint-disable @typescript-eslint/no-unused-vars */
-import { RestClient } from '../../src/index.js';
-import { OrderRequest } from '../../src/types/rest/request/trade.js';
-⋮----
-// or
-// import { SpotClient } from 'okx-api';
-⋮----
-// read from environmental variables
-⋮----
-// If running from CLI in unix, you can pass env vars as such:
-// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/rest-private-trade.ts
-⋮----
-// note the single quotes, preventing special characters such as $ from being incorrectly passed
-⋮----
-// apiKey: 'apiKeyHere',
-⋮----
-// apiSecret: 'apiSecretHere',
-⋮----
-// apiPass: 'apiPassHere',
-⋮----
-// const wsClient = new WebsocketClient({
-//   apiKey: API_KEY,
-//   apiSecret: API_SECRET,
-//   apiPass: API_PASS,
-// });
-⋮----
-function logWSEvent(type: string, data: any)
-⋮----
-// simple sleep function
-function promiseSleep(milliseconds: number)
-⋮----
-// WARNING: for sensitive math you should be using a library such as decimal.js!
-function roundDown(value: any, decimals: number)
-⋮----
-/** This is a simple script wrapped in a immediately invoked function expression, designed to check for any available BTC balance and immediately sell the full amount for USDT */
-⋮----
-// // Add event listeners to log websocket events on account
-// wsClient.on('update', (data) => logWSEvent('update', data));
-// wsClient.on('open', (data) => logWSEvent('open', data));
-// wsClient.on('response', (data) => logWSEvent('response', data));
-// wsClient.on('reconnect', (data) => logWSEvent('reconnect', data));
-// wsClient.on('reconnected', (data) => logWSEvent('reconnected', data));
-// wsClient.on('authenticated', (data) => logWSEvent('authenticated', data));
-// wsClient.on('exception', (data) => logWSEvent('exception', data));
-⋮----
-// // Subscribe to private account topics
-// wsClient.subscribeTopic('SPBL', 'account');
-// wsClient.subscribeTopic('SPBL', 'orders');
-⋮----
-// wait briefly for ws to be ready (could also use the response or authenticated events, to make sure topics are subscribed to before starting)
-⋮----
-// const balances = allBalances.filter((bal) => Number(bal.available) != 0);
-⋮----
-// console.log('balance: ', JSON.stringify(balances, null, 2));
-⋮----
-// example to find minimum allowed size for a symbol and place an order with it
-/*  const symbol = 'BTC-USDT-SWAP';
-
-    const symbolsResult = await client.getInstruments({
-      instType: 'SWAP',
-    });
-    const btcRules = symbolsResult.find((rule) => rule.instId === symbol);
-    console.log('btc trading rules: ', btcRules);
-    if (!btcRules) {
-      return console.log('no rules found for trading ' + symbol);
-    }
-
-    const minSize = Number(btcRules.minSz);
-
-    const order = {
-      instId: symbol,
-      tdMode: 'cross',
-      ordType: 'market',
-      side: 'sell',
-      sz: String(minSize),
-    } as const;
-
-    console.log('submitting order: ', order);
-
-    const sellResult = await client.submitOrder(order);
-
-    console.log('sell result: ', sellResult); */
-
-================
-File: examples/Websocket/WS-API/ws-api-client.ts
-================
-import { DefaultLogger, WebsocketAPIClient } from '../../../src/index.js';
-⋮----
-// or use the module installed via `npm install okx-api`:
-// import { WebsocketClient, DefaultLogger } from 'okx-api';
-⋮----
-// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
-// const { WebsocketClient, DefaultLogger } = require('okx-api');
-⋮----
-// function attachEventHandlers<TWSClient extends WebsocketClient>(
-//   wsClient: TWSClient,
-// ): void {
-//   wsClient.on('update', (data) => {
-//     console.log('raw message received ', JSON.stringify(data));
-//   });
-//   wsClient.on('open', (data) => {
-//     console.log('ws connected', data.wsKey);
-//   });
-//   wsClient.on('reconnect', ({ wsKey }) => {
-//     console.log('ws automatically reconnecting.... ', wsKey);
-//   });
-//   wsClient.on('reconnected', (data) => {
-//     console.log('ws has reconnected ', data?.wsKey);
-//   });
-//   wsClient.on('authenticated', (data) => {
-//     console.log('ws has authenticated ', data?.wsKey);
-//   });
-// }
-⋮----
-// For private events, all 3 of the following are required (per account):
-⋮----
-// If running from CLI in unix, you can pass env vars as such:
-// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/ws-private.ts
-⋮----
-// For Global users (www.okx.com), you don't need to set the market.
-// It will use global by default.
-// Not needed: market: 'GLOBAL',
-⋮----
-// For EEA users (my.okx.com), set market to "EEA":
-// market: 'EEA',
-⋮----
-// For US users (app.okx.com), set market to "US":
-// market: 'US',
-⋮----
-// For private topics, include one or more accounts in an array. Otherwise only public topics will work
-⋮----
-// Optional, see above "attachEventListeners". Attach basic event handlers, so nothing is left unhandled
-// attachEventHandlers(wsClient.getWSClient());
-⋮----
-// Optional: prepare the WebSocket API connection in advance.
-// This happens automatically but you can do this early before making any API calls, to prevent delays from a cold start.
-// await wsClient.connectWSAPI();
-⋮----
-/**
-   * OKX's WebSocket API be used like a REST API, through this SDK's WebsocketAPIClient. The WebsocketAPIClient is a utility class wrapped around WebsocketClient's sendWSAPIRequest() capabilities.
-   *
-   * Each request sent via the WebsocketAPIClient will automatically:
-   * - route via the active WS API connection
-   * - return a Promise, which automatically resolves/rejects when a matching response is received
-   */
-⋮----
-/**
-   * Place Order
-   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-place-order
-   */
-⋮----
-/**
-      const res = {
-        id: '2',
-        op: 'order',
-        code: '1',
-        msg: '',
-        data: [
-          {
-            tag: '159881cb7207BCDE',
-            ts: '1753714603721',
-            ordId: '',
-            clOrdId: '',
-            sCode: '51008',
-            sMsg: 'Order failed. Insufficient USDT balance in account.'
-          }
-        ],
-        inTime: '1753714603720755',
-        outTime: '1753714603721942',
-        wsKey: 'prodPrivate',
-        isWSAPIResponse: false
-      }
-
-      const res =  {
-        id: '2',
-        op: 'order',
-        code: '1',
-        msg: '',
-        data: [
-          {
-            tag: '159881cb7207BCDE',
-            ts: '1753714567149',
-            ordId: '',
-            clOrdId: '',
-            sCode: '51010',
-            sMsg: "You can't complete this request under your current account mode."
-          }
-        ],
-        inTime: '1753714567149196',
-        outTime: '1753714567149913',
-        wsKey: 'prodPrivate',
-        isWSAPIResponse: false
-      }
-     */
-⋮----
-/**
-   * Submit multiple orders in a batch
-   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-place-multiple-orders
-   */
-
-================
-File: examples/Websocket/WS-API/ws-api-trade-raw.ts
-================
-// If you cloned the repo and are using typescript, you can import from src directly:
-import {
-  DefaultLogger,
-  WebsocketClient,
-  WS_KEY_MAP,
-} from '../../../src/index.js';
-⋮----
-// or use the module installed via `npm install okx-api`:
-// import { WebsocketClient, DefaultLogger } from 'okx-api';
-⋮----
-// or if you're not using typescript (e.g. pure nodejs), change the "import" to "require":
-// const { WebsocketClient, DefaultLogger } = require('okx-api');
-⋮----
-// For private events, all 3 of the following are required (per account):
-⋮----
-// If running from CLI in unix, you can pass env vars as such:
-// API_KEY_COM='lkm12n3-2ba3-1mxf-fn13-lkm12n3a' API_SECRET_COM='035B2B9637E1BDFFEE2646BFBDDB8CE4' API_PASSPHRASE_COM='ComplexPa$$!23$5^' ts-node examples/ws-private.ts
-⋮----
-// For private topics, include one or more accounts in an array. Otherwise only public topics will work
-⋮----
-// console.log('WS raw message received ', JSON.stringify(data, null, 2));
-⋮----
-// prodPrivate is for the www.okx.com /ws/v5/private channel
-⋮----
-// prodBusiness is for the www.okx.com /ws/v5/business channel
-// const OKX_GLOBAL_BUSINESS_CHANNEL = WS_KEY_MAP.prodBusiness;
-⋮----
-/**
-   * OKX's WebSocket API can be used via the sendWSAPIRequest() method.
-   *
-   * The correct WS Key depends on where you registered (www.okx.com vs app.okx.com vs my.okx.com), and whether you are using book trading (uses private connection) or spread trading (uses business connection) functionality.
-   *
-   * Note: for a better user experience, it is recommended to use the WebsocketAPIClient.
-   */
-⋮----
-/**
-   * Place Order
-   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-place-order
-   */
-⋮----
-/**
-      const res = {
-        id: '2',
-        op: 'order',
-        code: '1',
-        msg: '',
-        data: [
-          {
-            tag: '159881cb7207BCDE',
-            ts: '1753714603721',
-            ordId: '',
-            clOrdId: '',
-            sCode: '51008',
-            sMsg: 'Order failed. Insufficient USDT balance in account.'
-          }
-        ],
-        inTime: '1753714603720755',
-        outTime: '1753714603721942',
-        wsKey: 'prodPrivate',
-        isWSAPIResponse: false
-      }
-
-      const res =  {
-        id: '2',
-        op: 'order',
-        code: '1',
-        msg: '',
-        data: [
-          {
-            tag: '159881cb7207BCDE',
-            ts: '1753714567149',
-            ordId: '',
-            clOrdId: '',
-            sCode: '51010',
-            sMsg: "You can't complete this request under your current account mode."
-          }
-        ],
-        inTime: '1753714567149196',
-        outTime: '1753714567149913',
-        wsKey: 'prodPrivate',
-        isWSAPIResponse: false
-      }
-
-     */
-⋮----
-/**
-   * Cancel Order
-   * https://www.okx.com/docs-v5/en/#order-book-trading-trade-ws-cancel-order
-   */
-⋮----
-/**
-      const res = {
-        id: '2',
-        op: 'cancel-order',
-        code: '1',
-        msg: '',
-        data: [
-          {
-            ts: '1753714393003',
-            ordId: '2510789768709120',
-            clOrdId: '',
-            sCode: '51400',
-            sMsg: 'Order cancellation failed as the order has been filled, canceled or does not exist.'
-          }
-        ],
-        inTime: '1753714393003190',
-        outTime: '1753714393004074',
-        wsKey: 'prodPrivate',
-        isWSAPIResponse: false
-      }
-     */
 
 ================
 File: src/types/rest/request/affiliate.ts
