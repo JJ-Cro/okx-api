@@ -11,6 +11,7 @@ import { Agent } from 'https';
 import { RestClientOptions } from '../types/rest/client.js';
 import {
   assertCustomFetchFnParamsSupported,
+  CustomFetchFnResult,
   getRestBaseUrl,
   programId,
   programKey,
@@ -103,11 +104,14 @@ export default abstract class BaseRestClient {
       checkWebCryptoAPISupported();
     }
 
+    const hasCustomFetchFn = typeof this.options.customFetchFn === 'function';
     this.globalRequestOptions = {
       // in ms == 5 minutes by default
       timeout: 1000 * 60 * 5,
       // custom request options based on axios specs - see: https://github.com/axios/axios#request-config
-      ...requestOptions,
+      ...(hasCustomFetchFn
+        ? { timeout: requestOptions.timeout ?? 1000 * 60 * 5 }
+        : requestOptions),
     };
 
     if (!this.globalRequestOptions.headers) {
@@ -132,10 +136,7 @@ export default abstract class BaseRestClient {
     // NOTE: This is Node.js-only functionality. In browser environments, this code is skipped
     // as the 'https' module is excluded via webpack fallback configuration.
     // Browser connection pooling is handled automatically by the browser itself.
-    if (
-      this.options.keepAlive &&
-      typeof this.options.customFetchFn !== 'function'
-    ) {
+    if (this.options.keepAlive && !hasCustomFetchFn) {
       // Extract existing https agent parameters, if provided, to prevent the keepAlive flag from overwriting an existing https agent completely
       const existingHttpsAgent = this.globalRequestOptions.httpsAgent as
         | Agent
@@ -200,11 +201,7 @@ export default abstract class BaseRestClient {
     params: object | undefined,
     isPublicApi: boolean,
   ): Promise<any> {
-    const fetchFn =
-      typeof this.options.customFetchFn === 'function'
-        ? this.options.customFetchFn
-        : undefined;
-    if (fetchFn) {
+    if (typeof this.options.customFetchFn === 'function') {
       assertCustomFetchFnParamsSupported(params);
     }
 
@@ -212,16 +209,9 @@ export default abstract class BaseRestClient {
       headers: NonNullable<AxiosRequestConfig['headers']>;
       json: boolean;
     } = {
-      ...(fetchFn ? {} : this.globalRequestOptions),
-      timeout: this.globalRequestOptions.timeout,
+      ...this.globalRequestOptions,
       headers: {
-        ...(fetchFn
-          ? {
-              'Content-Type': 'application/json',
-              Accept: 'application/json',
-              ...(this.options.demoTrading ? { 'x-simulated-trading': 1 } : {}),
-            }
-          : this.globalRequestOptions.headers),
+        ...this.globalRequestOptions.headers,
       } as NonNullable<AxiosRequestConfig['headers']>,
       url: [this.baseUrl, endpoint].join(endpoint.startsWith('/') ? '' : '/'),
       method: method,
@@ -267,27 +257,39 @@ export default abstract class BaseRestClient {
     //   options,
     // });
 
-    // Await fetch outside the parser's catch so caller transport errors retain identity.
-    const fetchResponse = fetchFn
-      ? await sendCustomFetchFn(fetchFn, {
-          url: axios.getUri(options),
-          method: options.method,
-          headers: options.headers,
-          data: options.data,
-          timeout: options.timeout,
-        })
-      : undefined;
+    let request: Promise<CustomFetchFnResult | AxiosResponse>;
+    if (typeof this.options.customFetchFn === 'function') {
+      const fetchFn = this.options.customFetchFn;
+      const headers = { ...options.headers };
+      if (
+        options.data !== undefined &&
+        !Object.entries(headers).some(
+          ([key, value]) =>
+            key.toLowerCase() === 'content-type' && value != null,
+        )
+      ) {
+        headers['content-type'] = 'application/json';
+      }
 
-    return (
-      fetchResponse
-        ? fetchResponse.status >= 200 && fetchResponse.status < 300
-          ? Promise.resolve(fetchResponse)
-          : Promise.reject({
-              response: fetchResponse,
-              message: `Request failed with status code ${fetchResponse.status}`,
-            })
-        : axios(options)
-    )
+      // Await fetch outside the parsing catch so caller-supplied errors retain identity.
+      const response = await sendCustomFetchFn(fetchFn, {
+        url: axios.getUri({ url: options.url, params: options.params }),
+        method: options.method,
+        headers,
+        data: options.data,
+        timeout: options.timeout,
+      });
+      if (response.status < 200 || response.status >= 300) {
+        this.parseException({
+          response,
+          message: `Request failed with status code ${response.status}`,
+        });
+      }
+      request = Promise.resolve(response);
+    } else {
+      request = axios(options);
+    }
+    return request
       .then((response) => {
         // Check this is an API response without an error code.
         // If so, resolve the nested data property, else throw the full response body
@@ -389,7 +391,7 @@ export default abstract class BaseRestClient {
 
     // Something happened in setting up the request that triggered an Error
     if (!e.response) {
-      if (!e.request) {
+      if (!e.request && e.message) {
         throw e.message;
       }
 
