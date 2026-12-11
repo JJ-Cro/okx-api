@@ -94,7 +94,7 @@ export default abstract class BaseRestClient {
     // Allow empty object
     if (hasOneCredential && !hasAllCredentials) {
       throw new Error(
-        'API Key, Secret AND Passphrase are ALL required for private endpoints',
+        'API Key, Secret AND Passphrase are ALL required for private enpoints',
       );
     }
 
@@ -170,14 +170,6 @@ export default abstract class BaseRestClient {
   }
 
   public postPrivate(endpoint: string, params?: any) {
-    // Validate before spreading params, which can hide binary/multipart types.
-    if (typeof this.options.customFetchFn === 'function') {
-      try {
-        assertCustomFetchFnParamsSupported(params);
-      } catch (e) {
-        return Promise.reject(e);
-      }
-    }
     return this._call(
       'POST',
       endpoint,
@@ -205,14 +197,11 @@ export default abstract class BaseRestClient {
       assertCustomFetchFnParamsSupported(params);
     }
 
-    const options: AxiosRequestConfig & {
-      headers: NonNullable<AxiosRequestConfig['headers']>;
-      json: boolean;
-    } = {
+    const options = {
       ...this.globalRequestOptions,
-      headers: {
-        ...this.globalRequestOptions.headers,
-      } as NonNullable<AxiosRequestConfig['headers']>,
+      headers: { ...this.globalRequestOptions.headers } as NonNullable<
+        AxiosRequestConfig['headers']
+      >,
       url: [this.baseUrl, endpoint].join(endpoint.startsWith('/') ? '' : '/'),
       method: method,
       json: true,
@@ -395,7 +384,7 @@ export default abstract class BaseRestClient {
         throw e.message;
       }
 
-      // Preserve non-axios values without changing their shape or identity.
+      // Exchange results and other non-axios values pass through untouched.
       if (!axios.isAxiosError(e)) {
         throw e;
       }

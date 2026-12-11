@@ -204,7 +204,7 @@ const workerClient = new RestClient({
 
 Runtime transport headers (e.g. User-Agent, Accept-Encoding) can differ between axios and fetch.
 
-`customFetchFn` supports string/JSON request bodies. Binary, multipart, and stream values (including nested parameters) are rejected before signing or sending; use the default axios transport for these inputs.
+`customFetchFn` supports string and JSON request bodies. Binary, multipart and stream values, including nested values, require the default axios transport.
 
 ### Example
 
